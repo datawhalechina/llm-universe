@@ -102,7 +102,7 @@ def main():
         answer = gen_response(
             chain=st.session_state.qa_history_chain,
             input=prompt,
-            chat_history=st.session_state.messages
+            chat_history=st.session_state.messages[:-1]
         )
         with messages.chat_message("ai"):
             output = st.write_stream(answer)
