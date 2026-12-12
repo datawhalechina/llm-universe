@@ -161,6 +161,7 @@ class ZhipuaiLLM(BaseChatModel):
             messages=messages
         )
         start_time = time.time()
+        usage_metadata = None
         # 使用for循环存取结果
         for res in response:
             if res.usage: # 如果 res.usage 存在则存储token使用情况
@@ -171,6 +172,9 @@ class ZhipuaiLLM(BaseChatModel):
                         "total_tokens": res.usage.total_tokens,
                     }
                 )
+            # 仅含用量统计或角色信息的分片没有正文。
+            if not res.choices or res.choices[0].delta.content is None:
+                continue
             # 封装每次返回的chunk
             chunk = ChatGenerationChunk(
                 message=AIMessageChunk(content=res.choices[0].delta.content)
