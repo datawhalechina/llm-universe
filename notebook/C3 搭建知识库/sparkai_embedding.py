@@ -57,6 +57,7 @@ class MySparkAIEmbeddings(Embeddings):
     
     def _make_embedding_request_with_retry(self, text_data):
         """带重试机制的embedding请求"""
+        retry_delay = self.retry_delay
         for attempt in range(self.max_retries):
             try:
                 # 控制请求速率
@@ -67,10 +68,10 @@ class MySparkAIEmbeddings(Embeddings):
                 return embedding
             except Exception as e:
                 if attempt < self.max_retries - 1:
-                    print(f"尝试 {attempt+1}/{self.max_retries} 失败: {str(e)}. 将在{self.retry_delay}秒后重试...")
-                    time.sleep(self.retry_delay)  # 重试前等待
+                    print(f"尝试 {attempt+1}/{self.max_retries} 失败: {str(e)}. 将在{retry_delay}秒后重试...")
+                    time.sleep(retry_delay)  # 重试前等待
                     # 每次重试增加延迟
-                    self.retry_delay *= 1.5
+                    retry_delay *= 1.5
                 else:
                     # 最后一次尝试也失败
                     raise e
